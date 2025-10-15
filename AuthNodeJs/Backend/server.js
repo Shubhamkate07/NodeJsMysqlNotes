@@ -1,21 +1,28 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import authRoutes from "./routes/authRoutes.js";
-import { initDB } from "./config/intdb.js";  // <-- your init function
 import cookieParser from "cookie-parser";
-import { verifyToken } from "./middleware/authMiddleware.js"; // ✅ import middleware
-
+import authRoutes from "./routes/authRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import { initDB } from "./config/intdb.js";
+import { verifyToken } from "./middleware/authMiddleware.js";
+import { authorizeRole } from "./middleware/authorizeRole.js";
 
 dotenv.config();
 const app = express();
 
+// Middleware
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
+// Public routes
 app.use("/api/auth", authRoutes);
 
+// Protected admin routes (auto-checks token + role)
+app.use("/api/admin", verifyToken, authorizeRole("admin"), adminRoutes);
+
+// Verify token route (for frontend auth check)
 app.get("/api/verifyToken", verifyToken, (req, res) => {
   res.json({ valid: true, user: req.user });
 });
@@ -30,5 +37,5 @@ initDB()
   })
   .catch((err) => {
     console.error("❌ Failed to initialize DB:", err.message);
-    process.exit(1); // exit so you notice DB is not ready
+    process.exit(1);
   });
