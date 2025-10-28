@@ -6,8 +6,11 @@ import Signup from "./Components/Signup/Signup";
 import Home from "./Components/Home/Home";
 import Dashboard from "./Components/Dashboard/Dashboard";
 import Profile from "./Components/Profile/Profile";
+import FileUpload from "./Components/FileUpload/FileUpload"; // 👈 added import
 import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute";
 import PublicRoute from "./Components/PublicRoute/PublicRoute";
+import ForgotPassword from "./Components/ForgotPassword/ForgotPassword";
+import ResetPassword from "./Components/ResetPassword/ResetPassword";
 
 const App = () => {
   return (
@@ -19,14 +22,17 @@ const App = () => {
         {/* Public routes */}
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<Login />} />
-        </Route>
           <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
+        </Route>
 
-        {/* Private routes (nested under ProtectedRoutes) */}
+        {/* Private routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/home" element={<Home />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/upload" element={<FileUpload />} /> {/* 👈 new upload route */}
         </Route>
 
         {/* Catch all */}

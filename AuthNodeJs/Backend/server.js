@@ -7,6 +7,7 @@ import adminRoutes from "./routes/adminRoutes.js";
 import { initDB } from "./config/intdb.js";
 import { verifyToken } from "./middleware/authMiddleware.js";
 import { authorizeRole } from "./middleware/authorizeRole.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
 
 dotenv.config();
 const app = express();
@@ -16,8 +17,13 @@ app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
+app.use("/uploads", express.static("uploads"));
+
+
 // Public routes
 app.use("/api/auth", authRoutes);
+
+app.use("/upload", uploadRoutes);
 
 // Protected admin routes (auto-checks token + role)
 app.use("/api/admin", verifyToken, authorizeRole("admin"), adminRoutes);

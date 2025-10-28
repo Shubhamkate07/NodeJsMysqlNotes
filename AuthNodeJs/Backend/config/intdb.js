@@ -5,7 +5,6 @@ dotenv.config();
 
 export const initDB = async () => {
   try {
-    // Create temporary connection (no database selected yet)
     const connection = await mysql.createConnection({
       host: process.env.DB_HOST,
       user: process.env.DB_USER,
@@ -14,11 +13,9 @@ export const initDB = async () => {
 
     // Create database if not exists
     await connection.query(`CREATE DATABASE IF NOT EXISTS \`${process.env.DB_NAME}\`;`);
-
-    // Select the database
     await connection.query(`USE \`${process.env.DB_NAME}\`;`);
 
-    // Create users table if not exists
+    // Create users table
     await connection.query(`
       CREATE TABLE IF NOT EXISTS users (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -29,7 +26,18 @@ export const initDB = async () => {
       );
     `);
 
-    console.log("✅ Database and users table initialized");
+    // ✅ Create a separate table for storing user profile images
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS user_images (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        image_path VARCHAR(255) NOT NULL,
+        uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      );
+    `);
+
+    console.log("✅ Database, users, and user_images tables initialized");
     await connection.end();
   } catch (err) {
     console.error("❌ Error initializing database:", err);
