@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Chat</title>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <h2>Chat Room</h2>
+  <div id="messages"></div>
+
+  <h3>1️⃣ Send Normal Message</h3>
+  <input id="msgInput" placeholder="Type a message..." />
+  <button id="sendBtn">Send</button>
+
+  <h3>2️⃣ Send Broadcast Message</h3>
+  <input id="broadcastMsg" placeholder="Broadcast message..." />
+  <button id="broadcastBtn">Broadcast</button>
+
+
+  <!-- 1️⃣ Private Message -->
+<div>
+  <h3>1️⃣ Send to Particular User (using socket.id)</h3>
+  <label>Target Socket ID:</label>
+  <input id="targetId" placeholder="Enter target socket.id" />
+  <input id="privateMsg" placeholder="Enter private message" />
+  <button id="privateBtn">Send Private Message</button>
+</div>
+
+
+ <!-- Room Join -->
+    <h3>4️⃣ Join Room</h3>
+    <input id="joinRoomName" placeholder="Room name" />
+    <button id="joinRoomBtn">Join</button>
+
+    <!-- room message -->
+
+    <h3>5️⃣ Room Message</h3>
+    <input id="roomMsgRoom" placeholder="Room name" />
+    <input id="roomMsg" placeholder="Message" />
+    <button id="roomSendBtn">Send to Room</button>
+
+  <script>
+    const socket = io();
+
+    const messages = document.getElementById("messages");
+
+    const addMsg = (msg) => {
+      messages.innerHTML += `<div>${msg}</div>`;
+    };
+
+    socket.on("chatMessage", (msg) => addMsg(msg));
+
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      const msg = document.getElementById("msgInput").value.trim();
+      if (!msg) return alert("Enter a message");
+      socket.emit("chatMessage", msg);
+      document.getElementById("msgInput").value = "";
+    });
+
+    document.getElementById("broadcastBtn").addEventListener("click", () => {
+      const msg = document.getElementById("broadcastMsg").value.trim();
+      if (!msg) return alert("Enter a broadcast message");
+      socket.emit("broadcastMessage", msg);
+      document.getElementById("broadcastMsg").value = "";
+    });
+
+
+     // Send private message
+  document.getElementById("privateBtn").addEventListener("click", () => {
+    const targetId = document.getElementById("targetId").value.trim();
+    const msg = document.getElementById("privateMsg").value.trim();
+
+    if (!targetId || !msg) return alert("Enter both socket ID and message");
+    socket.emit("privateMessage", { targetId, msg });
+    document.getElementById("privateMsg").value = "";
+  });
+
+
+    // Join room
+     document.getElementById("joinRoomBtn").onclick = () => {
+        const room = joinRoomName.value.trim();
+        if (!room) return alert("Enter room name");
+        socket.emit("joinRoom", room);
+      };
+
+      // Room message
+      document.getElementById("roomSendBtn").onclick = () => {
+        const room = roomMsgRoom.value.trim();
+        const msg = roomMsg.value.trim();
+        if (!room || !msg) return alert("Enter room name and message");
+        socket.emit("roomMessage", { roomName: room, msg });
+        roomMsg.value = "";
+      };
+  </script>
+</body>
+</html>
