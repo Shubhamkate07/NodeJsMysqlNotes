@@ -17,6 +17,8 @@ const FileUpload = () => {
     try {
       const res = await axios.get("http://localhost:5000/upload/images"); // 👈 backend route to get all images
       setImages(res.data);
+      console.log(res.data);
+      
     } catch (err) {
       console.error("Error fetching images:", err);
     }
@@ -39,6 +41,8 @@ const FileUpload = () => {
     const formData = new FormData();
     formData.append("profile", file);
     formData.append("user_id", userId);
+    console.log(formData);
+    
 
     try {
       const res = await axios.post("http://localhost:5000/upload", formData, {

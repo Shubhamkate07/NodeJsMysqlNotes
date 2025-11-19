@@ -5,6 +5,9 @@ export const uploadProfile = async (req, res) => {
   try {
     const { user_id } = req.body;
 
+    console.log(req.body);
+    
+
     if (!req.file) return res.status(400).json({ message: "No file uploaded" });
     if (!user_id) return res.status(400).json({ message: "User ID is required" });
 
